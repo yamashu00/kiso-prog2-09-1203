@@ -83,8 +83,13 @@ void write_wav(const char *path, const int16_t *data, size_t nsamp){
   fclose(fp);
 }
 
-// MMLからWAVファイルを作成
-void mml_to_wav(const char *MML, const char *WAV_PATH){
+typedef struct {
+  int16_t *pcm;
+  size_t length;
+} MmlTrack;
+
+// MMLの1声部をサンプル列に変換
+static MmlTrack mml_render_track(const char *MML){
   int octave=4, defLen=4;
   double bpm=120.0;
   int volume=8;
@@ -94,6 +99,8 @@ void mml_to_wav(const char *MML, const char *WAV_PATH){
 
   size_t cap=SR*120, n=0; // とりあえず120秒を確保
   int16_t *pcm=(int16_t*)calloc(cap,sizeof(int16_t));
+  if(!pcm){ perror("MML"); exit(1); }
+  double frame_position=0.0;
 
   const char *p=MML;
   while(*p){
@@ -147,11 +154,13 @@ void mml_to_wav(const char *MML, const char *WAV_PATH){
       }
       if(dur<=0.0){ continue; }
 
-      size_t ns=(size_t)(dur*SR);
+      // 音ごとの端数を捨てると、和音と単音で少しずつ時刻がずれる。
+      frame_position += dur*SR;
+      size_t ns=(size_t)(frame_position+0.5)-n;
       if(n+ns>cap){
         size_t newcap=(n+ns)*2;
         int16_t *np=(int16_t*)realloc(pcm,newcap*sizeof(int16_t));
-        if(!np){ break; }
+        if(!np){ free(pcm); perror("MML"); exit(1); }
         pcm=np; cap=newcap;
       }
 
@@ -192,6 +201,42 @@ void mml_to_wav(const char *MML, const char *WAV_PATH){
     }
     p++;
   }
-  write_wav(WAV_PATH, pcm, n);
+  return (MmlTrack){pcm, n};
+}
+
+// MMLからWAVファイルを作成
+void mml_to_wav(const char *MML, const char *WAV_PATH){
+  MmlTrack track=mml_render_track(MML);
+  write_wav(WAV_PATH, track.pcm, track.length);
+  free(track.pcm);
+}
+
+// 全声部を同じ時刻から重ね、WAVを書き出してサンプル数を返す。
+size_t mml_tracks_to_wav(const char *const parts[], size_t part_count, const char *path){
+  if(part_count==0) return 0;
+  MmlTrack *tracks=calloc(part_count,sizeof(*tracks));
+  if(!tracks){ perror("MML"); exit(1); }
+  size_t length=0;
+  for(size_t t=0;t<part_count;t++){
+    tracks[t]=mml_render_track(parts[t]);
+    if(tracks[t].length>length) length=tracks[t].length;
+  }
+
+  int16_t *pcm=malloc((length ? length : 1)*sizeof(*pcm));
+  if(!pcm){ perror("MML"); exit(1); }
+  for(size_t i=0;i<length;i++){
+    int64_t sample=0;
+    for(size_t t=0;t<part_count;t++){
+      if(i<tracks[t].length) sample+=tracks[t].pcm[i];
+    }
+    if(sample>INT16_MAX) sample=INT16_MAX;
+    if(sample<INT16_MIN) sample=INT16_MIN;
+    pcm[i]=(int16_t)sample;
+  }
+
+  write_wav(path,pcm,length);
   free(pcm);
+  for(size_t t=0;t<part_count;t++) free(tracks[t].pcm);
+  free(tracks);
+  return length;
 }
