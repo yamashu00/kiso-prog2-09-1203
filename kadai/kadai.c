@@ -23,84 +23,115 @@
 #include <unistd.h>
 #include "../mml/mml_lib.h"
 
-#define FRAMES 2        // 絵の枚数
-#define LOOPS  16       // 何コマ表示するか
-#define SPEED  400000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
+#define FRAMES 2
+#define LOOPS 64
+#define SPEED 214286
 
-#define _ 159
+#define _ 189
 #define K 233
-#define G 34
+#define P 211
 #define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
+
+// 背景：ラベンダー
+// キャラクター：黒猫
 
 unsigned char dot[2][16][16] = {
   {
-    {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,K,_,_,_,_,_,_,_,_,K,_,_,_},
+    {_,_,_,K,P,_,_,_,_,_,_,P,K,_,_,_},
+    {_,_,_,K,P,K,K,K,K,K,K,P,K,_,_,_},
+    {_,_,_,K,K,K,K,K,K,K,K,K,K,_,_,_},
+    {_,_,K,K,K,K,K,K,K,K,K,K,K,K,_,_},
+    {_,_,K,K,W,K,K,K,K,W,K,K,K,K,_,_},
+    {_,_,K,K,W,K,K,K,K,W,K,K,K,K,_,_},
+    {_,_,K,K,K,K,P,P,K,K,K,K,K,K,_,_},
+    {_,_,_,K,K,K,K,K,K,K,K,K,K,_,_,_},
+    {_,_,_,_,_,K,K,K,K,K,K,_,_,_,_,_},
+    {_,_,_,_,K,K,K,K,K,K,K,K,_,_,K,_},
+    {_,_,_,_,K,K,K,K,K,K,K,K,_,K,K,_},
+    {_,_,_,_,K,K,K,K,K,K,K,K,K,K,_,_},
+    {_,_,_,_,K,K,K,_,_,K,K,K,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
   },
   {
-    {_,_,_,_,_,D,_,D,_,D,_,_,_,_,_,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,_,K,_},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,G,G,G,G,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,K,K,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,K,_,_,_,_,_,_,_,_,K,_,_,_},
+    {_,_,_,K,P,_,_,_,_,_,_,P,K,_,_,_},
+    {_,_,_,K,P,K,K,K,K,K,K,P,K,_,_,_},
+    {_,_,_,K,K,K,K,K,K,K,K,K,K,_,_,_},
+    {_,_,K,K,K,K,K,K,K,K,K,K,K,K,_,_},
+    {_,_,K,K,K,K,K,K,K,K,K,K,K,K,_,_},
+    {_,_,K,K,W,W,K,K,W,W,K,K,K,K,_,_},
+    {_,_,K,K,K,K,P,P,K,K,K,K,K,K,_,_},
+    {_,_,_,K,K,K,K,K,K,K,K,K,K,_,_,_},
+    {_,_,_,_,_,K,K,K,K,K,K,_,_,_,_,_},
+    {_,_,_,_,K,K,K,K,K,K,K,K,_,_,_,_},
+    {_,_,_,_,K,K,K,K,K,K,K,K,_,_,_,_},
+    {_,_,_,_,K,K,K,K,K,K,K,K,K,K,K,_},
+    {_,_,_,_,K,K,K,_,_,K,K,K,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
   },
 };
 
 int main(void)
 {
-  // ① テーマ曲を作って、裏で流す（& を付けると、鳴らしながら次に進む）
-  char theme[] =
-    "T150 @1 Q6 V8 O5 L8"
-    "C E G >C4 <G4 E8"     // 前半
-    "F A >C4 <B G E4."     // 後半
+  // 黒猫のオリジナルテーマ曲
+    // メインメロディー
+    char theme[] =
+    "T140 @4 Q6 V5 O5 L8"
+    "A4. E A4 C4"
+    "B4. E B4 G+4"
+    "A C E A G+ E D C"
+    "B4. G+ A4 R4"
+    "E4. A C4 E4"
+    "D4. B G+4 E4"
+    "A16 B16 C16 D16 E8 D8 C8 B8 G+4"
+    "A2 R2"
     ;
+
+  // タンゴ風の低音伴奏
+  char bass[] =
+    "T140 @0 Q3 V4 O3 L8"
+    "A4. E8 A4 E4"
+    "E4. B8 E4 B4"
+    "A4. E8 A4 E4"
+    "E4. B8 A4 R4"
+    "A4. E8 A4 E4"
+    "E4. B8 E4 B4"
+    "E4. B8 E4 B4"
+    "A2 R2"
+    ;
+
+  mml_to_wav(theme, "theme.wav");
+  mml_to_wav(bass, "bass.wav");
+
+  system("afplay theme.wav & afplay bass.wav &");
+
   mml_to_wav(theme, "theme.wav");
   system("afplay theme.wav &");
 
-  // ② キャラのアニメを表示する
+  // キャラクターのアニメーション
   static char buf[1 << 15];
   setvbuf(stdout, buf, _IOFBF, sizeof(buf));
 
   for (int k = 0; k < LOOPS; k++) {
-    printf("\e[H\e[J\e[?7l");   // 画面消去
+    printf("\033[H\033[J\033[?7l");
+
     for (int y = 0; y < 16; y++) {
       for (int x = 0; x < 16; x++) {
         int a = dot[k % FRAMES][y][x];
-        printf("\e[48;5;%dm  \e[0m", a);
+        printf("\033[48;5;%dm  \033[0m", a);
       }
       printf("\n");
     }
+
     fflush(stdout);
-    usleep(SPEED);   // 少し待ってから次のコマへ
+    usleep(SPEED);
   }
+
+  printf("\033[?7h");
+  fflush(stdout);
+
   return 0;
 }
