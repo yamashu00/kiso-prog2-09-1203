@@ -21,28 +21,30 @@
 // _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
 
 unsigned char dot[16][16] = {
-  {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-  {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-  {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-  {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-  {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-  {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-  {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-  {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-  {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-  {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-  {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-  {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-  {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-  {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-  {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-  {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_, _, _, _, D, _, D, _, D, _, _, _, _, _, K, _},
+    {_, _, _, _, _, D, D, D, _, _, _, _, _, K, W, K},
+    {_, _, _, _, K, K, K, K, K, K, _, _, _, K, W, K},
+    {_, _, K, K, G, G, G, G, G, G, K, K, _, K, W, K},
+    {_, K, G, G, G, G, G, G, G, G, G, G, K, K, W, K},
+    {_, K, G, G, K, G, G, G, G, K, G, G, K, K, W, K},
+    {K, G, G, K, G, K, G, G, K, G, K, G, G, K, W, K},
+    {K, G, G, G, K, W, W, W, W, K, G, G, G, K, W, K},
+    {K, G, G, G, G, K, W, W, K, G, G, G, G, K, W, K},
+    {_, K, G, G, G, G, K, K, G, G, G, G, K, K, W, K},
+    {_, _, K, K, G, G, G, G, G, G, K, K, W, W, K, _},
+    {_, R, R, K, B, W, B, B, W, B, K, W, K, _, _, _},
+    {R, R, R, K, B, R, B, B, R, B, K, _, _, _, _, _},
+    {_, R, R, K, B, B, B, B, B, B, K, _, _, _, _, _},
+    {_, _, R, R, K, K, K, K, K, K, K, _, _, _, _, _},
+    {_, _, _, _, _, K, W, K, K, W, K, _, _, _, _, _},
 };
 
 int main(void)
 {
-  for (int y = 0; y < 16; y++) {
-    for (int x = 0; x < 16; x++) {
+  for (int y = 0; y < 16; y++)
+  {
+    for (int x = 0; x < 16; x++)
+    {
       int a = dot[y][x];
       printf("\e[48;5;%dm", a);
       printf("%3d", a);
