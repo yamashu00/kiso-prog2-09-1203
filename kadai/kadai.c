@@ -24,65 +24,65 @@
 #include "../mml/mml_lib.h"
 
 #define FRAMES 2        // 絵の枚数
-#define LOOPS  16       // 何コマ表示するか
-#define SPEED  400000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
+#define LOOPS  32       // 何コマ表示するか
+#define SPEED  250000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
 
 #define _ 159
 #define K 233
-#define G 34
+#define O 215
 #define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
+#define P 218
+// _ 背景（水色） K 黒 O オレンジ W 白 P ピンク
 
 unsigned char dot[2][16][16] = {
   {
-    {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,K,_,_,K,_,_},
+    {_,_,K,K,_,_,_,_,_,K,O,K,K,O,K,_},
+    {_,K,O,O,K,_,_,_,_,K,P,O,O,O,K,_},
+    {_,K,O,K,_,_,_,_,K,O,O,O,O,W,K,_},
+    {_,K,O,K,_,_,_,_,K,O,O,O,W,K,W,K},
+    {_,K,O,O,K,K,K,K,O,O,O,W,W,W,P,K},
+    {_,_,K,O,O,O,O,W,W,W,W,W,W,W,K,_},
+    {_,_,_,K,O,O,O,W,W,W,W,W,K,K,_,_},
+    {_,_,_,K,W,W,W,W,W,W,W,K,_,_,_,_},
+    {_,_,_,K,W,W,W,W,W,W,W,K,_,_,_,_},
+    {_,_,K,W,K,K,K,K,K,W,K,_,_,_,_,_},
+    {_,_,K,W,K,_,_,_,_,K,W,K,_,_,_,_},
+    {_,_,K,K,K,_,_,_,_,K,K,K,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
   },
   {
-    {_,_,_,_,_,D,_,D,_,D,_,_,_,_,_,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,_,K,_},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,G,G,G,G,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,K,K,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,K,_,_,K,_,_},
+    {_,_,_,_,_,_,_,_,_,K,O,K,K,O,K,_},
+    {_,K,K,_,_,_,_,_,_,K,P,O,O,O,K,_},
+    {K,O,O,K,_,_,_,_,K,O,O,O,O,W,K,_},
+    {K,O,K,_,_,_,_,_,K,O,O,O,W,K,W,K},
+    {K,O,K,_,K,K,K,K,O,O,O,W,W,W,P,K},
+    {_,K,K,K,O,O,O,W,W,W,W,W,W,W,K,_},
+    {_,_,_,K,O,O,O,W,W,W,W,W,K,K,_,_},
+    {_,_,_,K,W,W,W,W,W,W,W,K,_,_,_,_},
+    {_,_,_,K,W,W,W,W,W,W,W,K,_,_,_,_},
+    {_,_,_,K,W,K,K,K,K,K,W,K,_,_,_,_},
+    {_,_,_,_,K,W,K,_,K,W,K,_,_,_,_,_},
+    {_,_,_,_,K,K,K,_,K,K,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
   },
 };
 
 int main(void)
 {
   // ① テーマ曲を作って、裏で流す（& を付けると、鳴らしながら次に進む）
-  char theme[] =
-    "T150 @1 Q6 V8 O5 L8"
-    "C E G >C4 <G4 E8"     // 前半
-    "F A >C4 <B G E4."     // 後半
-    ;
+ char theme[] =
+  "T120 @1 Q7 V8 O5 L8"
+  "C E G E D F A F"
+  "E G >C <G F E D4"
+  "C E G E D F A F"
+  "E G F D C4 R4"
+  ;
   mml_to_wav(theme, "theme.wav");
   system("afplay theme.wav &");
 
