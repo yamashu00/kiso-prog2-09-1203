@@ -20,87 +20,99 @@
 //   ・何を紹介するキャラにする？（場所・人・もの・自分の好きなこと…なんでもOK）
 //   ・そのキャラに合う曲は、どんな感じ？（速さ・音色・明るい／暗い）
 // ==================================================
+
+#include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include "../mml/mml_lib.h"
 
-#define FRAMES 2        // 絵の枚数
-#define LOOPS  16       // 何コマ表示するか
-#define SPEED  400000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
+#define FRAMES 8
+#define LOOPS 128
+#define SPEED 250000
 
-#define _ 159
-#define K 233
-#define G 34
-#define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
+// 色の設定
+#define _ 17    // 夜空
+#define K 232   // 黒
+#define R 167   // 赤
+#define Y 227   // 黄色い目
+#define G 190   // 光るお尻
 
-unsigned char dot[2][16][16] = {
-  {
-    {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
-  },
-  {
-    {_,_,_,_,_,D,_,D,_,D,_,_,_,_,_,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,_,K,_},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,G,G,G,G,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,K,K,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
-  },
+// ホタルのドット絵
+unsigned char dot[16][16] = {
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,K,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,K,_,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,_,K,_,_,_,_,_,_,_,_,_,_,_,_},
+    {K,K,_,K,_,_,_,_,_,_,_,_,_,_,_,_},
+    {_,_,K,K,K,K,_,_,_,_,_,_,_,_,_,_},
+    {_,_,K,Y,K,K,K,K,K,_,_,_,_,_,_,_},
+    {_,_,K,K,R,R,K,K,K,K,K,_,_,_,_,_},
+    {_,_,_,K,R,R,K,K,K,K,K,K,_,_,_,_},
+    {_,_,_,_,K,K,K,K,K,K,K,G,G,_,_,_},
+    {_,_,_,_,K,_,K,K,K,K,G,G,G,G,_,_},
+    {_,_,_,K,_,_,K,_,K,K,G,G,G,G,_,_},
+    {_,_,_,_,_,_,K,_,_,K,G,G,G,_,_,_},
+    {_,_,_,_,_,_,_,_,_,K,_,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
+};
+
+// (ホタルの光の変化)
+int light[FRAMES] = {
+    58, 100, 142, 190,
+    227, 190, 142, 100
 };
 
 int main(void)
 {
-  // ① テーマ曲を作って、裏で流す（& を付けると、鳴らしながら次に進む）
-  char theme[] =
-    "T150 @1 Q6 V8 O5 L8"
-    "C E G >C4 <G4 E8"     // 前半
-    "F A >C4 <B G E4."     // 後半
+    // 「蛍の光」
+    char theme[] =
+    "T100 @1 Q8 V4 O4 L4 "
+    "C4 "
+    "F4. F8 F4 A4 "
+    "G4. F8 G4 A8 G8 "
+    "F4. F8 A4 >C4 "
+    "D2 "
     ;
-  mml_to_wav(theme, "theme.wav");
-  system("afplay theme.wav &");
 
-  // ② キャラのアニメを表示する
-  static char buf[1 << 15];
-  setvbuf(stdout, buf, _IOFBF, sizeof(buf));
+    // 音楽を再生する
+    mml_to_wav(theme, "theme.wav");
+    system("afplay theme.wav &");
 
-  for (int k = 0; k < LOOPS; k++) {
-    printf("\e[H\e[J\e[?7l");   // 画面消去
-    for (int y = 0; y < 16; y++) {
-      for (int x = 0; x < 16; x++) {
-        int a = dot[k % FRAMES][y][x];
-        printf("\e[48;5;%dm  \e[0m", a);
-      }
-      printf("\n");
+    // ホタルのアニメーション
+    static char buf[1 << 15];
+    setvbuf(stdout, buf, _IOFBF, sizeof(buf));
+
+    for (int k = 0; k < LOOPS; k++) {
+
+        // 画面を消去
+        printf("\e[H\e[J\e[?7l");
+
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+
+                int a = dot[y][x];
+
+                // お尻の色だけ変化させる
+                if (a == G) {
+                    a = light[k % FRAMES];
+                }
+
+                // ドットを表示する
+                printf("\e[48;5;%dm  \e[0m", a);
+            }
+
+            printf("\n");
+        }
+
+        fflush(stdout);
+
+        // 次のコマまで待つ
+        usleep(SPEED);
     }
+
+    printf("\e[0m\e[?7h");
     fflush(stdout);
-    usleep(SPEED);   // 少し待ってから次のコマへ
-  }
-  return 0;
+
+    return 0;
 }
