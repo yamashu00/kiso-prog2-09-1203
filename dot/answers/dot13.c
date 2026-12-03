@@ -34,7 +34,7 @@ unsigned char dot[16][16] = {
 
 int main(void)
 {
-  for (int y = 0; y < 16; y++) {
+  for (int y = 0; y < 1; y++) {
     for (int x = 0; x < 16; x++) {
       int a = dot[y][x];
       printf("\e[48;5;%dm", a);
