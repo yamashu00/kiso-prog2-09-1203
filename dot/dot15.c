@@ -17,7 +17,14 @@
 // ==================================================
 #include <stdio.h>
 
-/* ここに #define を書く（_ K G W D B R の7つ） */
+#define _ 8 /* ここに #define を書く（_ K G W D B R の7つ） */
+#define K 0
+#define G 196
+#define W 15
+#define D 22
+#define B 18
+#define R 19
+
 // _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
 
 unsigned char dot[16][16] = {
