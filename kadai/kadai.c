@@ -27,51 +27,56 @@
 #define LOOPS  16       // 何コマ表示するか
 #define SPEED  400000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
 
-#define _ 159
-#define K 233
-#define G 34
-#define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
+#define W 255
+#define B 1
+#define G1 22
+#define G2 71
+#define G3 36
+#define Y 228
+#define P1 223
+#define P2 216
+#define P3 180
+#define P4 219
+#define G4 115
+#define G5 72
+#define _ 0
 
 unsigned char dot[2][16][16] = {
   {
-    {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,G1,G1,G1,G1,G1,G1,G1,_,_,_,_},
+    {_,_,_,G1,G1,G1,G2,G1,G1,G1,G1,G1,G1,_,_,_},
+    {_,_,G1,G2,W,W,W,W,W,G2,G2,W,G2,W,_,_},
+    {_,_,W,W,W,W,Y,W,W,W,W,W,W,W,W,_},
+    {_,W,Y,W,Y,W,W,P2,P1,W,Y,W,P2,W,Y,W},
+    {_,Y,W,W,Y,W,Y,P2,P1,W,Y,W,P1,P1,W,W},
+    {W,W,W,P2,W,W,W,P1,P1,W,W,W,P1,P1,P1,W},
+    {W,W,W,P1,P1,P1,W,P1,P1,W,P1,P1,P1,P1,P1,W},
+    {W,W,W,P1,W,G3,P1,P1,P1,P1,W,G3,P1,P1,P1,W},
+    {W,W,W,P1,G3,G3,P1,P2,P2,P1,G3,G3,P1,P1,P1,_},
+    {W,W,W,P2,G2,Y,P1,P2,P2,P1,G2,Y,P3,P1,_,_},
+    {_,W,W,P2,P2,P1,P1,P1,P1,P1,P1,P2,P2,P1,_,_},
+    {_,P4,P4,_,P1,P1,P1,P1,P1,P1,P1,P1,_,_,_,_},
+    {_,P4,P4,_,G4,G4,G4,G4,G4,G4,G4,G4,G4,_,_,_},
+    {_,P4,P4,G4,G4,G4,G4,G4,G4,G4,G4,G4,G5,G5,_,_},
+    {_,P4,P4,P4,G4,G4,G4,G4,G4,G5,G5,G5,G5,G5,_,_},
   },
   {
-    {_,_,_,_,_,D,_,D,_,D,_,_,_,_,_,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,_,K,_},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,G,G,G,G,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,K,K,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,G1,G1,G1,G1,G1,G1,G1,_,_,_,_},
+    {_,_,_,G1,G1,G1,G2,G1,G1,G1,G1,G1,G1,_,_,_},
+    {_,_,G1,G2,W,W,W,W,W,G2,G2,W,G2,W,_,_},
+    {_,_,W,W,W,W,Y,W,W,W,W,W,W,W,W,_},
+    {_,W,Y,W,Y,W,W,P2,P1,W,Y,W,P2,W,Y,W},
+    {_,Y,W,W,Y,W,Y,P2,P1,W,Y,W,P1,P1,W,W},
+    {W,W,W,P2,W,W,W,P1,P1,W,W,W,P1,P1,P1,W},
+    {W,W,W,P1,P1,P1,W,P1,P1,W,P1,P1,P1,P1,P1,W},
+    {W,W,W,P1,P1,P1,P1,P1,P1,P1,P1,P1,P1,P1,P1,W},
+    {W,W,W,P1,P1,P1,P1,P2,P2,P1,P1,P1,P1,P1,P1,_},
+    {W,W,W,P2,G3,G3,P1,P2,P2,P1,G3,G3,P3,P1,_,_},
+    {_,W,W,P2,P2,P1,P1,P1,P1,P1,P1,P2,P2,P1,_,_},
+    {_,P4,P4,_,P1,P1,P1,P1,P1,P1,P1,P1,_,_,_,_},
+    {_,P4,P4,_,G4,G4,G4,G4,G4,G4,G4,G4,G4,_,_,_},
+    {_,P4,P4,G4,G4,G4,G4,G4,G4,G4,G4,G4,G5,G5,_,_},
+    {_,P4,P4,P4,G4,G4,G4,G4,G4,G5,G5,G5,G5,G5,_,_},
   },
 };
 
@@ -80,11 +85,17 @@ int main(void)
   // ① テーマ曲を作って、裏で流す（& を付けると、鳴らしながら次に進む）
   char theme[] =
     "T150 @1 Q6 V8 O5 L8"
-    "C E G >C4 <G4 E8"     // 前半
-    "F A >C4 <B G E4."     // 後半
+    "G4 > A G G4^8  E D C <G> D4 D4 E D C C4 E R1 R4 R8<"
+    "G4 > A G G4^8  E D C <G> D4 D4 E D C C4 C "
+    ;
+  char sub[]=
+    "T150 @1 Q6 V7 O4 L8"
+    "R R R4 F1 G1 C1 C1"
+    "F1 G1 C1 C1"
     ;
   mml_to_wav(theme, "theme.wav");
-  system("afplay theme.wav &");
+  mml_to_wav(sub, "sub.wav");
+  system("afplay theme.wav & afplay sub.wav &");
 
   // ② キャラのアニメを表示する
   static char buf[1 << 15];
@@ -104,3 +115,6 @@ int main(void)
   }
   return 0;
 }
+
+
+// BGMソース　https://youtu.be/NmF29hzoIE4?si=KFKRY5bO8wfB51Fu
