@@ -16,7 +16,7 @@
 int main(void)
 {
   for (int x = 0; x < 16; x++) {
-    int a = x;   /* ここを書き換える */
+    int a = x + 16;   /* ここを書き換える */
     printf("\e[48;5;%dm", a);
     printf("%3d", a);
     printf("\e[0m ");
