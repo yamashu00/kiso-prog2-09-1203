@@ -24,8 +24,8 @@
 #include "../mml/mml_lib.h"
 
 #define FRAMES 2
-#define LOOPS 64
-#define SPEED 214286
+#define LOOPS 150
+#define SPEED 600000
 
 #define _ 189
 #define K 233
@@ -76,41 +76,44 @@ unsigned char dot[2][16][16] = {
 
 int main(void)
 {
-  // 黒猫のオリジナルテーマ曲
-    // メインメロディー
-    char theme[] =
-    "T140 @4 Q6 V5 O5 L8"
-    "A4. E A4 C4"
-    "B4. E B4 G+4"
-    "A C E A G+ E D C"
-    "B4. G+ A4 R4"
-    "E4. A C4 E4"
-    "D4. B G+4 E4"
-    "A16 B16 C16 D16 E8 D8 C8 B8 G+4"
-    "A2 R2"
+  // きよしこの夜
+  char theme[] =
+    "T100 @4 Q8 V6 O4 L4"
+    "G4. A8 G4 E2."
+    "G4. A8 G4 E2."
+    ">D2 D4 <B2."
+    ">C2 C4 <G2."
+    "A2 A4 >C4. <B8 A4"
+    "G4. A8 G4 E2."
+    "A2 A4 >C4. <B8 A4"
+    "G4. A8 G4 E2."
+    ">D2 D4 F4. D8 <B4"
+    ">C2. E2."
+    "C4 <G4 E4 G4. F8 D4"
+    "C2."
     ;
 
-  // タンゴ風の低音伴奏
+  // 伴奏
   char bass[] =
-    "T140 @0 Q3 V4 O3 L8"
-    "A4. E8 A4 E4"
-    "E4. B8 E4 B4"
-    "A4. E8 A4 E4"
-    "E4. B8 A4 R4"
-    "A4. E8 A4 E4"
-    "E4. B8 E4 B4"
-    "E4. B8 E4 B4"
-    "A2 R2"
+    "T100 @0 Q8 V3 O3 L4"
+    "C G E C G E"
+    "C G E C G E"
+    "G B D G B D"
+    "C G E C G E"
+    "F A C F A C"
+    "C G E C G E"
+    "F A C F A C"
+    "C G E C G E"
+    "G B D G B D"
+    "C G E C G E"
+    "C G E G B D"
+    "C2."
     ;
 
   mml_to_wav(theme, "theme.wav");
   mml_to_wav(bass, "bass.wav");
 
   system("afplay theme.wav & afplay bass.wav &");
-
-  mml_to_wav(theme, "theme.wav");
-  system("afplay theme.wav &");
-
   // キャラクターのアニメーション
   static char buf[1 << 15];
   setvbuf(stdout, buf, _IOFBF, sizeof(buf));
