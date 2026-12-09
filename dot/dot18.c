@@ -16,12 +16,12 @@
 
 #define _ 159
 #define K 233
-#define G 34
+#define G 21
 #define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
+#define D 27
+#define B 21
+#define R 21
+// _ 背景（水色）　K 黒　G 青　W 白　D 明るい青（芽）　B 青（服）　R 青（マント）
 
 unsigned char dot[2][16][16] = {
   {

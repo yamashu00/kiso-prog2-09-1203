@@ -16,9 +16,9 @@
 
 int main(void)
 {
-  for (int y = 0; y < 1 /* ここを書き換える */; y++) {   /* y：行番号（上から下へ） */
+  for (int y = 0; y < 16; y++) {   /* y：行番号（上から下へ） */
     for (int x = 0; x < 16; x++) {   /* x：列番号（左から右へ） */
-      int a = x   /* ここを書き換える */;
+      int a = y * 16 + x;
       printf("\e[48;5;%dm", a);
       printf("%3d", a);
       printf("\e[0m ");
