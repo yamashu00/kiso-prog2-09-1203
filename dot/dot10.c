@@ -15,12 +15,13 @@
 
 int main(void)
 {
+  for (int y=0; y<16 ;y++){
   for (int x = 0; x < 16; x++) {
     int a = x;
-    printf("\e[48;5;%dm", a);
-    printf("%3d", a);
+    printf("\e[48;5;%dm", a+16*y);
+    printf("%3d", a+16*y);
     printf("\e[0m ");
   }
-  printf("\n");
+  printf("\n");}
   return 0;
 }
