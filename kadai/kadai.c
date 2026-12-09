@@ -20,87 +20,96 @@
 //   ・何を紹介するキャラにする？（場所・人・もの・自分の好きなこと…なんでもOK）
 //   ・そのキャラに合う曲は、どんな感じ？（速さ・音色・明るい／暗い）
 // ==================================================
+// パープルアンプ
+// エレキギターのアンプを紹介するキャラ。
+// テーマ曲の1拍ごとに絵が切り替わり、目とスピーカーの色が変わる。
+
 #include <unistd.h>
 #include "../mml/mml_lib.h"
 
 #define FRAMES 2        // 絵の枚数
-#define LOOPS  16       // 何コマ表示するか
-#define SPEED  400000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
+#define LOOPS 16        // 表示するコマ数
+#define SPEED 400000    // 0.4秒（T150での1拍）
 
-#define _ 159
-#define K 233
-#define G 34
-#define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
+#define _ 230   // 背景（クリーム）
+#define K 233   // 輪郭（黒）
+#define P 54    // 本体（紫）
+#define V 99    // 明るい紫
+#define L 141   // 光ったところ
+#define W 255   // 目（白）
+#define Y 220   // 音符とつまみ（黄色）
+#define D 237   // スピーカー（グレー）
 
-unsigned char dot[2][16][16] = {
+unsigned char dot[FRAMES][16][16] = {
   {
-    {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,Y,Y,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,Y,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,Y,Y,_,_,_},
+    {_,_,_,K,K,K,K,K,K,K,K,K,K,_,_,_},
+    {_,_,K,L,L,L,L,L,L,L,L,L,L,K,_,_},
+    {_,_,K,P,Y,Y,P,P,P,P,Y,W,P,K,_,_},
+    {_,_,K,P,P,P,P,P,P,P,P,P,P,K,_,_},
+    {_,_,K,P,P,W,W,P,P,W,W,P,P,K,_,_},
+    {_,_,K,P,P,P,P,V,V,P,P,P,P,K,_,_},
+    {_,_,K,P,D,D,D,D,D,D,D,D,P,K,_,_},
+    {_,_,K,P,D,V,V,D,D,V,V,D,P,K,_,_},
+    {_,_,K,P,D,V,D,D,D,D,V,D,P,K,_,_},
+    {_,_,K,P,D,D,D,D,D,D,D,D,P,K,_,_},
+    {_,_,K,K,K,K,K,K,K,K,K,K,K,K,_,_},
+    {_,_,_,K,K,_,_,_,_,_,_,K,K,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
   },
   {
-    {_,_,_,_,_,D,_,D,_,D,_,_,_,_,_,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,_,K,_},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,G,G,G,G,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,K,K,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,Y,Y,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,Y,_,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,Y,Y,_,_,_,_},
+    {_,_,_,K,K,K,K,K,K,K,K,K,K,_,_,_},
+    {_,_,K,L,L,L,L,L,L,L,L,L,L,K,_,_},
+    {_,_,K,P,Y,Y,P,P,P,P,Y,W,P,K,_,_},
+    {_,_,K,P,P,P,P,P,P,P,P,P,P,K,_,_},
+    {_,_,K,P,P,V,V,P,P,V,V,P,P,K,_,_},
+    {_,_,K,P,P,P,L,L,L,L,P,P,P,K,_,_},
+    {_,_,K,P,D,D,D,D,D,D,D,D,P,K,_,_},
+    {_,_,K,P,D,L,L,D,D,L,L,D,P,K,_,_},
+    {_,_,K,P,D,L,D,D,D,D,L,D,P,K,_,_},
+    {_,_,K,P,D,D,D,D,D,D,D,D,P,K,_,_},
+    {_,_,K,K,K,K,K,K,K,K,K,K,K,K,_,_},
+    {_,_,_,K,K,_,_,_,_,_,_,K,K,_,_,_},
+    {_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_},
   },
 };
 
 int main(void)
 {
-  // ① テーマ曲を作って、裏で流す（& を付けると、鳴らしながら次に進む）
+  // ① オリジナルのテーマ曲を流す。
   char theme[] =
-    "T150 @1 Q6 V8 O5 L8"
-    "C E G >C4 <G4 E8"     // 前半
-    "F A >C4 <B G E4."     // 後半
-    ;
+    "T150 @2 Q5 V4 O3 L8 "
+    "E R E G A4 G E "
+    "D E G R A G E4 "
+    "B- A G E G4 A4 "
+    ">C <B- A G E2";
+
   mml_to_wav(theme, "theme.wav");
   system("afplay theme.wav &");
 
-  // ② キャラのアニメを表示する
+  // ② 2枚のドット絵を交互に表示する。
   static char buf[1 << 15];
   setvbuf(stdout, buf, _IOFBF, sizeof(buf));
 
   for (int k = 0; k < LOOPS; k++) {
-    printf("\e[H\e[J\e[?7l");   // 画面消去
+    printf("\033[H\033[J");
+
     for (int y = 0; y < 16; y++) {
       for (int x = 0; x < 16; x++) {
         int a = dot[k % FRAMES][y][x];
-        printf("\e[48;5;%dm  \e[0m", a);
+        printf("\033[48;5;%dm  \033[0m", a);
       }
       printf("\n");
     }
+
     fflush(stdout);
-    usleep(SPEED);   // 少し待ってから次のコマへ
+    usleep(SPEED);
   }
+
   return 0;
 }
