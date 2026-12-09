@@ -22,69 +22,28 @@
 // ==================================================
 #include <unistd.h>
 #include "../mml/mml_lib.h"
+#include "pikachu_sprites.h"
 
-#define FRAMES 2        // 絵の枚数
-#define LOOPS  16       // 何コマ表示するか
-#define SPEED  400000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
+#define FRAMES 7        // 絵の枚数
+#define LOOPS  35       // 何コマ表示するか
+#define SPEED  500000   // 1コマの表示時間（マイクロ秒。400000 = 0.4秒）
 
-#define _ 159
-#define K 233
-#define G 34
-#define W 231
-#define D 22
-#define B 19
-#define R 160
-// _ 背景（水色）　K 黒　G 緑　W 白　D こい緑（芽）　B 紺（服）　R 赤（マント）
-
-unsigned char dot[2][16][16] = {
-  {
-    {_,_,_,_,D,_,D,_,D,_,_,_,_,_,K,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,K,W,K},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,W,W,W,W,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,W,W,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,K,K,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
-  },
-  {
-    {_,_,_,_,_,D,_,D,_,D,_,_,_,_,_,_},
-    {_,_,_,_,_,D,D,D,_,_,_,_,_,_,K,_},
-    {_,_,_,_,K,K,K,K,K,K,_,_,_,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,_,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,K,G,G,K,G,G,G,G,K,G,G,K,K,W,K},
-    {K,G,G,K,G,K,G,G,K,G,K,G,G,K,W,K},
-    {K,G,G,G,K,G,G,G,G,K,G,G,G,K,W,K},
-    {K,G,G,G,G,K,K,K,K,G,G,G,G,K,W,K},
-    {_,K,G,G,G,G,G,G,G,G,G,G,K,K,W,K},
-    {_,_,K,K,G,G,G,G,G,G,K,K,W,W,K,_},
-    {_,R,R,K,B,W,B,B,W,B,K,W,K,_,_,_},
-    {R,R,R,K,B,R,B,B,R,B,K,_,_,_,_,_},
-    {_,R,R,K,B,B,B,B,B,B,K,_,_,_,_,_},
-    {_,_,R,R,K,K,K,K,K,K,K,_,_,_,_,_},
-    {_,_,_,_,_,K,W,K,K,W,K,_,_,_,_,_},
-  },
+static const uint8_t (*dot[FRAMES])[PIKACHU_WIDTH] = {
+  pikachu_original,
+  pikachu_hoenn,
+  pikachu_sinnoh,
+  pikachu_unova,
+  pikachu_kalos,
+  pikachu_alola,
+  pikachu_partner,
 };
+
+static void play_theme(void);
 
 int main(void)
 {
   // ① テーマ曲を作って、裏で流す（& を付けると、鳴らしながら次に進む）
-  char theme[] =
-    "T150 @1 Q6 V8 O5 L8"
-    "C E G >C4 <G4 E8"     // 前半
-    "F A >C4 <B G E4."     // 後半
-    ;
-  mml_to_wav(theme, "theme.wav");
-  system("afplay theme.wav &");
+  play_theme();
 
   // ② キャラのアニメを表示する
   static char buf[1 << 15];
@@ -92,10 +51,17 @@ int main(void)
 
   for (int k = 0; k < LOOPS; k++) {
     printf("\e[H\e[J\e[?7l");   // 画面消去
-    for (int y = 0; y < 16; y++) {
-      for (int x = 0; x < 16; x++) {
-        int a = dot[k % FRAMES][y][x];
-        printf("\e[48;5;%dm  \e[0m", a);
+    for (int y = 0; y < PIKACHU_HEIGHT; y++) {
+      for (int x = 0; x < PIKACHU_WIDTH; x++) {
+        int color = dot[k % FRAMES][y][x];
+        if (pikachu_palette[color][3] == 0) {
+          printf("  ");
+        } else {
+          printf("\e[48;2;%d;%d;%dm  \e[0m",
+                 pikachu_palette[color][0],
+                 pikachu_palette[color][1],
+                 pikachu_palette[color][2]);
+        }
       }
       printf("\n");
     }
@@ -103,4 +69,41 @@ int main(void)
     usleep(SPEED);   // 少し待ってから次のコマへ
   }
   return 0;
+}
+
+// ① テーマ曲のMML
+// Tはテンポ、@は音色、Qは音を鳴らす長さの割合。
+// Vは音量、Oはオクターブ、Lは省略時の音符の長さ。
+// 使い方は mml/README.md を参照。
+static const char theme1[] =
+  "T120 @4 V7 Q7 L8 "
+  "O6 G16 D16 G16 D16 R4 " 
+  "O5 G R G R  G R G R  G R G R  G R A4 "   
+  "G R G R  G R G R  G R G R  G R B4 " 
+  "A R A R  A R A R  A R A R  A R B4 "                
+  "A R A R  A R A R  A R A R  A R >C+4 "
+  "O6 F12 F12 F12 D12 D12 F12 E2";          // 終わりのフレーズ
+
+static const char theme2[] =
+  "T120 @4 V5 Q7 L8 "
+  "O5 G16 D16 G16 D16 R4 "
+  "C R D R  C R D R  C R D R  C R F+4 "
+  "C R D R  C R D R  C R D R  C R F+4 "
+  "D R E R  D R E R  D R E R  D R G+4 "
+  "D R E R  D R E R  D R E R  D R G+4";
+
+static const char theme3[] =
+  "T120 @4 V6 Q7 L8 "
+  "O2 C16 G16 C16 G16 R4 "
+  "O1 A R >D R  <A R >D R  <A R >D R  <A R >A4 "
+  "<A R >D R  <A R >D R  <A R >D R  <A R >A4 "
+  "<B R >E R  <B R >E R  <B R >E R  <B R >B4 "
+  "<B R >E R  <B R >E R  <B R >E R  <B R O3 C+4";
+
+static void play_theme(void)
+{
+  mml_to_wav(theme1, "theme1.wav");
+  mml_to_wav(theme2, "theme2.wav");
+  mml_to_wav(theme3, "theme3.wav");
+  system("afplay theme1.wav & afplay theme2.wav & afplay theme3.wav &");
 }

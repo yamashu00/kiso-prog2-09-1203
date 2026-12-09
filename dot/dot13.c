@@ -34,9 +34,9 @@ unsigned char dot[16][16] = {
 
 int main(void)
 {
-  for (int y = 0; y < 1; y++) {   /* ここを書き換える */
+  for (int y = 0; y < 16; y++) { 
     for (int x = 0; x < 16; x++) {
-      int a = 0;   /* ここを書き換える（配列 dot から、y 行目・x 列目の値を取り出す） */
+      int a = dot[y][x];
       printf("\e[48;5;%dm", a);
       printf("%3d", a);
       printf("\e[0m ");
